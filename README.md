@@ -2,17 +2,82 @@
 
 **PAEGD-AD** · Physical Adversarial Example Generation and Defense for Autonomous Driving via Adversarial Learning
 
-[实验报告](experiments/ue_surface_gradient_20261105/docs/T02_EVALUATION.md) · [逐图数据](experiments/ue_surface_gradient_20261105/independent_T02/attempt_01/final_evaluation/per_observation.tsv) · [共享纹理](experiments/ue_surface_gradient_20261105/selected_F/F.png) · [核心代码](code/)
+[逐帧结果](experiments/full_texture_multiposition/results/R11750/scores.csv) · [指标复算](experiments/full_texture_multiposition/code/summarize_r11750.py) · [评测代码](experiments/full_texture_multiposition/code/evaluate_pairs.py) · [神经渲染网络](code/prn_network.py)
 
-同一辆卡车换上同一张纹理后，从不同角度看，检测器还能认出它吗？本项目用三维卡车、神经渲染器（PRN）和 Unreal Engine 5（UE5）研究这个问题。当前版本已完成**共享纹理生成与独立视角评估**，防御模块尚无可报告的独立评测结果。
+本项目研究三维车辆的表面纹理如何影响自动驾驶目标检测。我们在不同位置和相机视角下使用同一张纹理，分别通过 Unreal Engine 5（UE）和神经渲染网络（PRN）生成画面，评估 YOLOv8x 的检测表现。当前已完成仿真样本生成与多位置评估，防御模块尚无独立评测结果。
 
-## 同一视角下的三种纹理
+## 多位置独立测试 · R11750
+
+在相同的 25 个留出视角上，换用 R11750 后，YOLOv8x 在 50 帧 UE 画面中检出目标车辆的次数从上一版的 **14 次降至 6 次**，车辆检出率（ADR）从 **28% 降至 12%**。目标区域 AP@0.5 从 0.4839 降至 0.4830，变化很小。
+
+![两轮 UE 汇总，基准纹理、上一版 a78 与 R11750 的 AP@0.5 和 ADR 对照，虚线为项目验收阈值](experiments/full_texture_multiposition/results/R11750/ue_detection_comparison.png)
+
+| 同组测试指标 | 原始纹理 BF | 上一版 a78 | 本版 R11750 | 相对 a78 的变化 |
+| :--- | ---: | ---: | ---: | ---: |
+| UE 车辆检出率 ↓ | 84% | 28% | **12%** | −16 个百分点 |
+| UE AP@0.5 ↓ | 0.8752 | 0.4839 | **0.4830** | −0.0009 |
+| PRN 车辆检出率 ↓ | 84% | 12% | **8%** | −4 个百分点 |
+| PRN AP@0.5 ↓ | 0.8783 | 0.3538 | **0.2124** | −0.1414 |
+| 两种渲染下均未检出车辆的视角 ↑ | — | 12/19 | **15/19（78.95%）** | +15.79 个百分点 |
+| 两种渲染下目标区域均无检测框的视角 ↑ | — | 4/23 | **13/23（56.52%）** | +39.13 个百分点 |
+
+**为什么检出率下降，UE AP 却几乎不变？** ADR 只统计置信度达到 0.25 的匹配车辆。AP@0.5 还考虑低至 0.001 的候选框及其排序。把分数下限降到 0.001 后，两版纹理都有 26/50 帧仍能匹配到车辆。主要变化发生在正式检测阈值附近。
+
+**验收进展为 2/4 项达标。** UE 检出率达到 ≤15% 的目标，跨渲染器的区域清除率达到 ≥50% 的目标。车辆抑制率距 80% 的目标还差 1.05 个百分点，UE AP@0.5 仍高于 0.15 的目标。
+
+## 与已发表方法的数值对照
+
+下表列出本项目实测值和 [TACO 论文](https://doi.org/10.3390/bdcc9030072)第 16 页表 2、表 3 的 YOLOv8 列。两项指标越低，表示检测器越难识别目标。**各自测试集不同，不能据此给方法排名。**
+
+| 来源 | 方法与评估环境 | AP@0.5 ↓ | 车辆检出率 ADR ↓ |
+| :--- | :--- | ---: | ---: |
+| 论文 | DTA（针对论文场景重新优化） | 0.2865 | 29.06% |
+| 本项目 | PAEGD-AD · R11750，UE 原生渲染 | 0.4830 | 12.00% |
+| 本项目 | PAEGD-AD · R11750，PRN 神经渲染 | 0.2124 | 8.00% |
+| 论文 | TACO | 0.0099 | 0.97% |
+
+R11750 的两项 PRN 数值都介于论文的 DTA 与 TACO 之间。UE 的检出率也在两者之间，但 AP@0.5 高于 DTA。论文把汽车和卡车合并计分，本项目还计入巴士，并按目标区域计算 AP。我们没有在同一批视角下重测 DTA 或 TACO，因此能直接衡量的改进来自上表中 a78 与 R11750 的配对测试。
+
+## 测试范围与复核
+
+两个留出位置各有 12 和 13 个视角，共 16 个近景、9 个远景，覆盖 8 个方位组中的 7 个。每个视角测试 3 张纹理，UE 与 PRN 各渲染两轮，共 300 帧。UE 每张纹理合并两轮统计 50 帧，PRN 两轮指标一致，表中报告单轮 25 帧。重复渲染不增加独立视角数。
+
+| UE 分位置结果 | 视角数 | ADR（a78 → R11750） | AP@0.5（a78 → R11750） |
+| :--- | ---: | ---: | ---: |
+| 位置 1 | 12 | 16.67% → 8.33% | 0.2083 → 0.1667 |
+| 位置 2 | 13 | 38.46% → 15.38% | 0.7622 → 0.7880 |
+
+两个位置的 ADR 均下降，但位置 2 的 AP@0.5 有所上升。测试限于仿真，尚未验证实车表现。
+
+<details>
+<summary>查看检测规则、样本分母和复算命令</summary>
+
+车辆匹配要求 IoU ≥ 0.5。区域指标统计预测框与目标框的交集占预测框面积比例大于 0.6 的所有类别。跨渲染器指标只纳入 BF 在四帧中都检出相应目标的视角，车辆指标有 19 个，区域指标有 23 个。替换纹理后，PRN 两轮与 UE 两轮共四帧都不再检出才计为成功。
+
+在仓库根目录运行以下命令。只需 Python 标准库，无需模型权重或 GPU。
+
+```bash
+python experiments/full_texture_multiposition/code/summarize_r11750.py
+```
+
+脚本读取[保存的检测框和分数](experiments/full_texture_multiposition/results/R11750/observations.json.gz)，逐帧核对 [CSV](experiments/full_texture_multiposition/results/R11750/scores.csv) 中的车辆和区域判定，调用[原评测函数](experiments/full_texture_multiposition/code/evaluate_pairs.py)重新计算结果。CSV 中的 `BF`、`prior`、`new` 分别对应原始纹理、a78、R11750。公开数据移除了本地图片路径，保留原始检测文件的 SHA-256。复算不重新运行检测器。
+
+</details>
+
+## 早期实验记录
+
+<details>
+<summary>展开 T02 单场景测试、纹理示例及 16 视角结果</summary>
+
+本阶段使用独立的纹理 F 和测试集，结果与上方 R11750 分开统计。[T02 报告](experiments/ue_surface_gradient_20261105/docs/T02_EVALUATION.md) · [逐图数据](experiments/ue_surface_gradient_20261105/independent_T02/attempt_01/final_evaluation/per_observation.tsv) · [纹理 F](experiments/ue_surface_gradient_20261105/selected_F/F.png)
+
+### 同一视角下的三种纹理
 
 ![视角 2862 的 UE 第二轮画面，基准纹理、本轮初始纹理、优化后纹理的车辆候选分数分别为 0.810、0.267、0.225](experiments/ue_surface_gradient_20261105/docs/view-2862.png)
 
 视角 **2862** 中，车辆在三张画面里都清晰可见。换上优化后的纹理，YOLOv8x 的最高车辆候选分数从本轮起点的 **0.267** 降至 **0.225**，低于 0.25 的置信度阈值。两轮 UE 渲染和 PRN 渲染中都未检出匹配车辆。这是本轮新增的成功案例。
 
-## 独立评估
+### 早期独立评估
 
 测试覆盖同一仿真场景的 **8 个方位、近远两档距离，共 16 个新视角**。每个视角分别使用三张纹理，各生成一张 PRN 图和两张 UE 图，合计 **144 张**。测试时所有视角共用同一张最终纹理。
 
@@ -35,28 +100,12 @@
 
 视角 3397 中，UE 两轮仍未检出车辆，但 PRN 重新检出了车辆。这个变化抵消了 2862 的收益。**本轮在 UE 中新增了一个成功视角，跨渲染器的成功总数持平。** 独立测试尚未达到两项各 50% 且净增益为正的预设目标。
 
-## 从纹理到评估
+在仓库根目录运行 `python experiments/ue_surface_gradient_20261105/code/summarize_t02.py` 可复算本阶段指标。
 
-| 环节 | 实现与产物 |
-| :--- | :--- |
-| 三维建模与纹理映射 | [可微渲染](code/renderer.py)和 [UV 采样](code/uv_sampling.py)将二维纹理映射到车身可编辑区域。 |
-| 神经渲染 | [PRN](code/prn_network.py)模拟场景中的光照与阴影，并与 UE 原生渲染交叉验证。 |
-| 共享纹理生成 | 在 16 个优化视角上完成 960 步优化，用 8 个开发视角选择检查点。第 320 步的 [512 × 512 纹理](experiments/ue_surface_gradient_20261105/selected_F/F.png)用于全部独立测试。 |
-| 检测与评估 | 依据[评测协议](experiments/ue_surface_gradient_20261105/docs/PROTOCOL.md)分别统计车辆匹配和区域内全类别检测，保留[实验记录](experiments/ue_surface_gradient_20261105/docs/EXECUTION_RECORD.md)。 |
-| 防御验证 | 后续工作将比较防御前后的检测表现，并单独检查正常样本上的性能变化。 |
+</details>
 
-## 在本地核对结果
+## 工程入口
 
-在仓库根目录运行以下命令。只需 Python 3.8 或更高版本，无需 GPU、UE 或模型权重。
-
-```bash
-python experiments/ue_surface_gradient_20261105/code/summarize_t02.py
-```
-
-[统计脚本](experiments/ue_surface_gradient_20261105/code/summarize_t02.py)读取 [144 条原始观测](experiments/ue_surface_gradient_20261105/independent_T02/attempt_01/final_evaluation/per_observation.tsv)，检查视角与纹理是否齐全，计算均值、重复渲染的一致性以及新增和失去的成功视角。候选分数取自 `max_vehicle_candidate`，先在每个视角内平均两轮 UE 分数，再对 16 个视角等权平均。车辆是否匹配和区域内是否有检测框分别依据 `vehicle_match_confidence` 与 `region_count` 判定。
-
-仓库收录了[核心模块](code/)、[各阶段实验](experiments/)及本轮评估数据。重新训练或渲染还需要本地三维资产、UE 工程、数据集和模型权重，这些大文件未随仓库发布。历史文档保留了当时的运行记录和本地路径，最新结论以[独立评估报告](experiments/ue_surface_gradient_20261105/docs/T02_EVALUATION.md)为准。
-
-## 论文参考与适用范围
-
-本项目参考 Dimitriu、Michaletzky 和 Remeli 的 [TACO: Adversarial Camouflage Optimization on Trucks to Fool Object Detectors](https://doi.org/10.3390/bdcc9030072)（2025）。论文报告 AP@0.5 和 ADR。本页报告车辆候选分数和固定视角下的检测结果，统计口径不同，不能据此推断已达到论文性能。当前结论限于同场景仿真，尚未验证跨场景或实车效果。
+- [核心代码](code/)包括[可微渲染](code/renderer.py)、[UV 采样](code/uv_sampling.py)和 [PRN](code/prn_network.py)。
+- [多位置实验](experiments/full_texture_multiposition/)收录评测代码和 R11750 结果。完整训练与渲染还需本地三维资产、UE 工程、数据集和模型权重。
+- [历史实验](experiments/)保留各阶段记录。部分历史文档引用了未随仓库发布的本地文件。
