@@ -1,0 +1,7 @@
+# Install a CUDA-matched PyTorch build from the AutoDL image or pytorch.org first.
+numpy>=1.24,<3
+Pillow>=10
+fvcore>=0.1.5
+iopath>=0.1.10
+ultralytics>=8,<9
+opencv-python-headless>=4.8

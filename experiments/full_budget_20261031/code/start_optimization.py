@@ -1,0 +1,14 @@
+"""Detach real codec service and sole optimizer after initial12 actual review."""
+from common import *
+import os,subprocess
+from datetime import datetime,timezone
+def main():
+ assert not (B/'optimization_launch.json').exists();baseline=Path(load(B/'baseline_launch.json')['output']);s=load(baseline/'coordinator_status.json');assert s['status']=='completed_initial12_pending_actual_visual_review';review=load(baseline/'visual_review.json');assert review['status']=='passed_all12_actual_visual_review' and review['contract_review_sha256']==sha(baseline/'contract_review.json');assert set(load(B/'resident_levels.json')['levels'])==set(OPT);assert all(sha(p)==h for p,h in load(B/'protocol_freeze.json')['bindings'].items())
+ tests=load(B/'evidence/contract_tests.json');assert tests['status']=='passed' and tests['tests_run']==11 and tests['source_sha256']==sha(B/'code/test_contracts.py')
+ inputs=load(B/'evidence/input_preflight.json');assert inputs['status']=='passed_exact_original12_existing_gray_and_source_inputs' and inputs['final6_image_inputs_read']==0 and inputs['ids']==list(OPT);assert all(sha(p)==h for p,h in inputs['source_bindings'].items())
+ previous=load(B/'evidence/previous_conclusions.json');assert all(sha(p)==h for p,h in previous['bindings'].items())
+ bindings={p:h for p,h in load(B/'protocol_freeze.json')['bindings'].items()};bindings.update(inputs['source_bindings']);bindings.update(previous['bindings']);files=list((B/'code').glob('*.py'))+[B/'evidence/contract_tests.json',B/'evidence/input_preflight.json',B/'evidence/previous_conclusions.json',B/'resident_levels.json',baseline/'contract_review.json',baseline/'official_evaluation.json',baseline/'visual_review.json',B/'protocol_freeze.json'];files += [R/'code'/n for n in ['prn_texture_preserve.py','prn_network.py','renderer.py','uv_sampling.py','dataset.py','editable_regions.py','attack_losses.py','attack_lit_gray_texture.py','check_attack_baseline.py']]
+ bindings.update({str(p):sha(p) for p in files});save(B/'optimization_source_freeze.json',{'status':'one_method_source_frozen_before_first_update','created_utc':datetime.now(timezone.utc).isoformat(),'bindings':bindings,'steps_completed':0,'new_UE_attack_images':0,'final6_images_read':0});out=B/('run_'+datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S_UTC'));out.mkdir()
+ with (out/'supervisor.log').open('x') as log:p=subprocess.Popen([PY,'-u',str(B/'code/run_optimization.py'),str(out)],cwd=B,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'},stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+ save(B/'optimization_launch.json',{'pid':p.pid,'output':str(out),'detached':True,'source_freeze_sha256':sha(B/'optimization_source_freeze.json')});print('Detached one full-budget run',p.pid,out)
+if __name__=='__main__':main()

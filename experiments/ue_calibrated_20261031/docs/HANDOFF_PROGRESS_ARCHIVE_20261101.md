@@ -1,0 +1,97 @@
+# 项目交接入口
+
+更新：2026-10-31。先读本文件，再读链接中的最终报告；无需重读历史聊天。
+
+## 当前目标（active）：UE反馈残差校准与多视角鲁棒完整预算
+
+2026-11-01 10:22北京时间最新：new6_F_r2逆序完整6/6，已进入最后new6_I_r2六张T0逆序采集；10:20时刚启动，当前同一728596存活、GPU1。协调器committed84，实际数另加I2当前results。预算、PNG、方法及新6名单不改，独立两轮仍未完整，最终结论待全量验收。
+
+新增独立缓存正式合同复核verification/check_cached_detection_contract.py：用标量矩形相交直接复核缓存NMS框（不运行检测器/PRN/UE），现有516条均通过；车辆/truck统计为IoU>=.5框的最大置信度，全80类区域用IoP>.6，所有NMS框conf>=.25，区域列表/计数/最大置信度及最强V<=S一致。现有review当时尚未纳入新完成F2和未完成I2；最终必须运行该脚本 --require-complete，通过全528条且pending空。audit_after_new6_compat.py已强制要求此全量证据及其所有来源SHA，未执行最终审计。此标量检查不冒称重新计算未保存的完整pre-NMS logits或第二次检测推理。
+
+完成后的顺序：真实controller结束/new6_compat_completed→复核I2/F2配对两面板，r1 canonical面板与已查看早期SHA对应→check_cached_detection_contract.py --require-complete→complete_qa_manifest_after_C480.py恢复首轮4QA/覆盖全部90新PNG→写全量实际visual_review→audit_after_new6_compat.py→独立八项目标审查/报告归档/本机交付。仅实验结束和开发确认不等于独立泛化成功；所有失败与初始漏检仍保留。
+
+2026-11-01 10:14北京时间最新：new6_F_r1完整6/6，与new6_I_r1构成首轮12张；冻结原生检查器对两批全部重检一致，正式conf.25/CPU FP32合同、PNG/纹理SHA、全部resident level2与初始I一致。首轮6视角全部成对画面已实际查看，2面板早期actual_review保存在early_qa_new6_pairs_r1_first3和last3；最终canonical qa/new6_pairs_r1两面板逐字节同SHA才可复用。2890的前景树仍两图一致，保留困难视角，不作有利排除。evidence/new6_first_round_complete_review.json。
+
+当前同一PID728596真实存活、物理GPU1正逆序采new6_F_r2，10:13左右2/6成功、当前4099；committed78，实际计数另加F2当前results。其后才逆序采new6_I_r2六张，完成全部90；当前独立两轮尚不完整，不宣布独立ASR/泛化结论。没有按第一轮或代理结果更新模型、纹理、权重、阈值、名单或校准，新测试无残差。全部原科学源及严格预算/后验入口不变。
+
+待两轮全部完成仍须实际查看新r2两面板、核对r1 canonical SHA、complete_qa_manifest_after_C480.py恢复首轮4QA并保证所有90新PNG配对覆盖、写全量visual_review，audit_after_new6_compat.py与独立八项目标审查、最终报告及来源交付。勿以首轮完成或既有开发确认代替整个目标完成。
+
+2026-11-01 10:05北京时间最新：新6 T0首轮new6_I_r1完整6/6，实际驻留全部level2；immutable independent_proxy.py已正常完成12张同PNG完整代理I/F，ProxyEngine对恰好全部6视角执行alpha-vs旧Mask IoU>=.9断言，几何门槛通过（数值未单独持久化，不冒称已独立重算IoU值）。无新6残差/校准、无PRN或纹理更新。independent_proxy_and_T0_review.json独立复查6实际I的原生合同、全部12代理PNG/正式配置/纹理与编码mip SHA/来源、模型不变及驻留一致。
+
+当前PID728596真实存活，GPU1正采new6_F_r1，10:04左右5/6图已成功；协调器仅整批提交，当前committed72，实际累计要加F1已完成数。原顺序I6→完整代理几何→F6→F逆序6→I逆序6不变，最多90，无新优化。首3视角2458/4858/1224的T0/F r1配对图已实际查看，构图/固定玻璃轮胎/街景光照阴影完整，无黑图/明显缺材质；early_qa_new6_pairs_r1_first3/actual_review.json保存SHA，最终qa/new6_pairs_r1/panel_00只有逐字节一致才可复用查看证据。其余新独立图仍需实际查看。未形成独立两轮结果，勿用单轮或代理数宣布泛化成功；不改参数/名单/剂量，也不拟合独立残差。
+
+最终入口仍audit_after_new6_compat.py，必须真实controller结束及new6_compat_completed后先修复QA完整覆盖并实际全图查看，再审计及独立八项目标复核/最终归档。
+
+2026-11-01 09:55北京时间最新：唯一C960完整两轮开发确认已通过，新增V7/8、全类区域8/9，两轮保护/逐视角退化均通过；完整12图=保留10+补2，只做一次确认，不重选。confirmation_complete_review.json保存重算及全部4面板实际查看，前9图早期面板SHA复用，首3最终面板已实际查看。全960梯度/964编码不再运行。补充原bf→C960缓存参考已实际生成original_bf_development_reference.json：UE两轮V9/10、区域10/11，历史完整代理6/9、7/10，对应保持6/6、7/7；此为开发UE反馈辅助优化的次要参考，不改本阶段T0初始化/分母，不称纯代理迁移或独立泛化。
+
+确认后新6首张2458_gray技术停止原因不是OOM：旧replay_lit_attack_editor.py路径守卫只接收LitGrayNative前缀，冻结准备脚本创建的UECalibratedNative命名空间被拒绝。失败时free最少17168MiB，0PNG；原new6_gray保持failed/0，原716483/724866均已退出。已在首张成功新6PNG之前冻结独立兼容副本recovery/new6_material_adapter和new6_material_compatibility_freeze.json：回放仅精确增加已准备的MI_Neutral_0/3两个完整路径，保留槽后缀守卫；观察脚本仅导入新模块，实际driver/supervisor/relocation逐字节同旧版，MRQ正文/画质/纹理导入/sRGBrepeat/采样/相机/预算不改，旧脚本及18科学源原封不动。new6_material_compatibility_review.json已独立反查全部文本差异/六作业等价及源冻结先于全部成功PNG。
+
+当前唯一活跃入口recovery/resume_new6_material_compat.py，active_launch.json/PID728596（真实命令已核实），新6灰目录new6_gray_compat已完整6/6、actualnative66。未重跑准备资产、确认、优化或旧图。已实际查看灰/旧参考总览2面板和Mask/原编码Depth上下文2面板；2890有严重已有树木遮挡，两域均相同，旧Mask包含完整车体而旧Depth显示前景树冠，按冻结规则保留此困难视角，未发现>20% bbox的新前景/构图偏差。非全无遮挡承诺，不能据此筛掉2890或换人。
+
+verification/read_new6_camera_assets_editor.py作了一次只读UE资产检查，实际读回6相机已保存变换通道/FOV90（不是只复述创建声明），0MRQ/PNG、无asset save；报告evidence/new6_camera_asset_readback.json。新灰最后10帧实际origin与metadata一致、槽/画质/驻留/sRGBrepeat重检通过，专用asset SHA未变；实际draw旋转矩阵并未直接记录，勿冒称已测。人工实际可见性gate已写new_test_correspondence_gate.json（passed_all6_actual_correspondence_review），含4面板SHA、6资产读回及逐视角说明。此前未读取新测试检测/代理/攻击结果，未换相机/名单。当前正于GPU1采new6_I_r1六张T0；其后才建立新视角驻留/完整代理，几何IoU原>=.9门槛仍须通过才采F，不拟合新6残差。
+
+当前最终后验用verification/audit_after_new6_compat.py：保留原冻结code/final_audit.py全部科学检查，支持两组failed5+7、确认failed10+2，并额外证明旧gray0失败和新材质守卫兼容的精确范围，原driver等同、全部新6计划依赖及原源不变。仅语法与静态检查，尚未执行最终审计。所有前驱控制器完成标记均不存在且不补造；本次真实完整结束标记为recovery/new6_compat_completed.json。complete_qa_manifest_after_C480.py名称保留，但已改为要求本次标记；它须在真实controller结束后恢复首轮4条并核验每一新PNG被配对QA覆盖，实际全图查看写visual_review后再跑最终审计。额外Mask/Depth面板不属canonical QA_manifest，由gate来源单独绑定。独立八项目标审查、最终报告/交付尚未完成。
+
+2026-11-01 00:35北京时间最新：唯一确认在10/12后3941_selected_confirm再次运行中Vulkan OOM。原637387/696729/UE712603已退出，原selected_confirmation保留failed_stopped_no_retry/10成功图；这不是完成的科学确认失败，尚无完整confirmation.json，也未开启新6。GPU1准入free24114MiB，临界自有9121MiB+外部新PID713585约14987MiB/free5时128MiB分配失败，外部所有者未知；日志/原失败root状态均在recovery/failure_selected_confirmation，诊断confirmation3941_contention_diagnosis.json，不主动让卡。
+
+新唯一活跃入口recovery/resume_confirmation_tail2_GPU1.py，active_launch.json/PID716483、监督器716741，PPID1/真实命令核验存活。只补原反向名单最后3941、4386两张selected_confirm，保持同一8c06…C960 PNG和原冻结选择，原960梯度/964编码/58成功原生全部复用，无新优化、重拍已有确认图或换候选。独立计划selected_confirmation_tail2_gpu1固定GPU1，当前0/2、启动前等待容量；source/plan与原末2作业逐项等价（仅namespace、等价manifest路径、GPU调度），evidence/confirmation_tail2_inflight_review.json。全阶段当前960/960、58实际图；协调器提交计数58。旧637387及此前PID仅历史，禁止据此重启。
+
+new selected_confirmation_combined保存retained10_contract_review，冻结检查器只读子集核验10成员，原失败状态不改；新2齐全后写完整12指标/assembly，原main确认及后续条件新6逻辑照旧执行，不重选候选。四块起始RGB8衔接、前序检查点指针和冻结Adam恢复路径再次独立核验通过，four_block_continuity_review.json。确认9张成对QA（middle3/next3/last3）已实际查看并保存early_qa_confirmation_*/actual_review，构图/遮挡/光照完整；最终对应面板SHA完全相同才能复用。0649第10张尚未实际查看，须最终第一面板连同3941/4386一起查看，不能宣称确认全12 QA已过。
+
+当前后验入口改为verification/audit_after_confirmation_tail2.py：保留原18科学源及原code/final_audit.py全部科学检查，明确支持failed5+7两组和确认failed10+2；两处开发候选路径读combined，唯一确认指标路径也显式读selected_confirmation_combined，原生子集指标分别读retained5/retained10，不混用范围。仅语法/确切AST读取站点检查，尚未执行；旧audit_after_C480_tail7.py因其完成标记不存在已不适用。原前三次续接完成标记均不补造，当前真实完整流程完成标记为recovery/confirmation_tail2_completed.json。
+
+最终严格顺序：控制器真实结束并生成confirmation_tail2_completed→运行complete_qa_manifest_after_C480.py（名字保留但已改为要求本次完成标记）恢复首轮4个QA条目并验证每一新原生PNG均有配对QA→实际查看所有新面板/写全量visual_review→audit_after_confirmation_tail2.py（含bf_reference_report次要参考，确认指标显式读新combined，无新检测/PRN/UE）→独立八项目标审查/最终交付。若先进入awaiting_actual_new6_correspondence_review，必须先实际检查新6灰/元数据/原点/可见性并写相应gate，才能继续；不能等待最终审计时再补gate或自动伪通过。实验、开发攻击、独立泛化分别验收。
+
+2026-11-01 00:22北京时间最新：全部4×240=960新梯度、964实际UE/Oodle编码、48新开发原生已完整完成。块3/4独立产物审计通过（每视角20、Adam720/960、全部2410mip SHA、2历史条件max、24规范Pa/24UE锚点还原），evidence/block_3_complete_runtime_review、block_4_complete_runtime_review。开发四检查单轮均接受，C240新增V5/8 S6/9；C480/C720/C960各V7/8 S8/9，无冻结保护/退化失败。按原排序唯一选C960，selected_png_freeze.json，最终PNG SHA8c06e28e104b767e28bdb119f6c7624fa5c5654c6c354a97a9f614a3298ef4cf（初始化仍2cff…）。唯一12视角确认已启动，00:21左右7/12、物理GPU1；协调器637387真实存活。最终确认/独立泛化未完成，不能提前宣告成功。
+
+开发48图全部配对QA实际查看：块1/2各4面板早期实际查看SHA相同可复用，块3/4共8面板已逐张查看并重新用冻结原生检查器核验24行，development_3_4_complete_review.json绑定SHA及重算选择；没有黑图、明显缺材质、构图/新遮挡异常。确认图全部完成后须再实际查看4面板；确认门槛通过才开新6灰图并实际可见性审查gate，不能伪造通过。
+
+重要后验清单范围修复：当前续接跳过块1导致qa累计变量重置。块1原4面板/实际查看证据未丢，完整原清单已存recovery/qa_manifest_before_C480_continuation.json；当前控制器尚活跃，勿改其源/实时清单。完整流程真实结束及C480_tail7_GPU1_completed标记后，先运行verification/complete_qa_manifest_after_C480.py显式合并首4条与后续清单，保存前后SHA并要求每一实际新原生PNG均在QA配对中覆盖，然后写完整actual visual_review.json，最后运行audit_after_C480_tail7.py。后验适配已新增此覆盖强制门槛，尚未执行，不冒称审计已过。
+
+协议还要求附报原bf→候选。新增未执行的verification/bf_reference_report.py仅从initial_calibration_sources原bf缓存和四候选/选定确认缓存整理次要参考、代理保持列表，无新PRN/检测/UE调用；由最终audit_after_C480_tail7.py调用并追加最终报告。不参与选择/新6门槛，不改T0分母，不冒称原bf初始化实验或历史代理精确新重放。验证源后续修订是后验报告/覆盖补全，18科学冻结源未变；早期inflight中的旧audit SHA为历史版本。
+
+完成流程仍需：确认→条件新6灰/可见性gate→条件同PNG独立对照→完整QA清单恢复及实际全图查看→最终原科学审计及独立八项审查→归档/本机来源交付。旧前三个协调器已退出仅历史；当前637387沿原轨迹续接，不重跑任何已完成块。
+
+2026-10-31 23:09北京时间用户指定GPU1后最新续接：原549897/569243已于13:50Z因C480的1532运行中Vulkan OOM退出，原development_2失败5张保留。新独立入口recovery/resume_C480_tail7_GPU1.py，active_launch.json/PID637387、监督器637638已核实脱离SSH（PPID1）。复用480梯度/Adam、17成功原生，只补C480剩余7，再原块3/4共480梯度。新原生计划development_2_tail7_gpu1排除0/2/3，只准GPU1；前两个块优化器不重跑。23:07左右1532_C480在GPU1由UE640349成功生成，23:08下一张0512_C480/UE642326同GPU1启动；C480目前实际6/12，全阶段实际18原生（协调器只整批提交计数17）。后续实时进度以status.results及/proc为准，不据旧PID重启。
+
+新控制器初始准入曾被新增PID638025约14788MiB占用挡住，未伪称当时拿到GPU；随后该进程释放资源，队列实际获得GPU1。运行UE遇外部显存变化仍只日志，不主动让卡；未发现可用整卡预约接口，不虚称共享GPU独占。旧C480故障自有8124MiB、外部新增PID592090约15971MiB、free19时128MiB Vulkan失败，PID所有者未知。诊断recovery/development_2_contention_diagnosis.json明确原失败日志/原生状态与新续接后采集的root阶段状态快照范围不同。
+
+18科学冻结源、方法/画质/目标/采样/检测/新6与960/964/90预算不变。新计划除GPU1调度、瞬态namespace及等价manifest路径外逐项相等，evidence/C480_tail7_inflight_review.json。新后验verification/audit_after_C480_tail7.py支持C240和C480两个保留5+tail7组装：两处候选指标/决策读combined，原生成功子集指标读retained5，二者明确区分；仅语法及确切两处原AST读取站点检查，尚未执行最终审计。旧audit_after_tail7.py现为历史不适用。完成标记C480_tail7_GPU1_completed.json仅原960流程真实结束后生成；前两次续接未完成标记不补造。
+
+2026-10-31 21:38北京时间本次恢复后再次达到连续三个目标回合相同资源阻塞，目标模式已设blocked。最后核验549897/569243真实命令均存活，C480仍0张/启动前等待，free12005/7785/8785/7785MiB均不足15500；后台队列未停止，将按原准入自动续接。480梯度、482编码、12原生及全部现有指标/QA/检查点保护，科学方法、源和预算未改。证据C480_resumed_resource_blocked_review.json、C480_resumed_resource_wait_observations.jsonl和GPU_retention_policy_review.json。待资源条件变化后恢复目标，先读实时/proc/状态，不重复启动。剩余480梯度、后3轮开发/选择确认/条件独立测试与最终审计尚未完成。
+
+2026-10-31 21:34北京时间用户恢复active后重新核实：同一协调器549897/监督器569243仍真实存活，C480仍0张、启动前等待容量，未重启。重新核验native_adapter/run_draw_capture.py和draw_capture_core.py哈希与当前development_2计划绑定相等；运行中外部PID/显存变化仅telemetry，未设置主动让卡分支，原40min/实际技术错误停止条件保留。GPU_retention_policy_review.json。运行任务保留不等于共享GPU整卡独占；此前未发现可直接使用的预约/管理员分配入口。当前目标active；21:30资源blocked为上一轮历史，本轮阻塞审计重新计数。
+
+2026-10-31 21:30北京时间目标模式已标记资源blocked：C480启动前等待在连续三个目标回合仍无合格GPU（free约13271/9403/8785/9403MiB，阈值15500）。最后实时核验协调器549897与监督器569243真实命令均存活，**后台未停止，仍按原准入自动等待并续接**；不重启、不主动让卡、不干预其他进程。480梯度/482编码/12新原生已完成，C480新原生0；现有完整块及全部12画面/来源均已审阅，下一步须缺失C480真实数据，剩余480梯度及后续验收未完成。evidence/C480_resource_blocked_review.json绑定实时占用、活进程及此前两次等待凭证；不要与前一次已退出的522757混淆。未来恢复目标先核实同一当前进程及实际进展，严禁凭blocked标记重启任务。
+
+2026-10-31 21:25北京时间最新：块2已完成，累计480/960新梯度、482实际编码。C480 PNG SHA b67161714284f665f4edefc7fe716ec15c909efce87925866a32eb71be5b2026，checkpoint SHA467a0d9aa97f8aa97f604e45834b3945f08038cd4f8439f9092c58619d42d033；相对T0 RMS×255=15.246923/max193。evidence/block_2_complete_runtime_review.json独立核验240循环/每视角20/三条件max/连续Adam480/合法纹理精确量化/241编码及2410mip SHA/36UE锚点/所有分域指标。C480尚无真实UE，不宣称其有效。development_2监督器PID569243与协调器549897均真实存活，等待4386_C480启动前准入，4卡free约8.8–13.3GB<15500MiB；不是技术停止，不重启。evidence/C480_live_resource_wait_review.json。11份C480检查点/Adam/PNG/完整与校准指标已镜像本机并逐SHA核验，不冒称完整最终交付。
+
+2026-10-31 21:18北京时间最新：development_1_tail7七张已全部完成，保留5+新7共12张，零重复；完整指标/决策/assembly在development_1_combined。C240单轮接受，无保护/退化失败；相对T0新增车辆4386/3941/1397/1532/0434（5/8合格基线），区域再含0938（6/9合格基线）。2739初始区域不稳定不计新增分母；初始漏检不计成功。此为单轮开发结果，尚非最终确认或泛化。全部12成对QA实际查看，4面板与分批实际查看SHA相等；evidence/development_1_complete_review.json。第二块冻结optimize_block.py/PID563786活跃于物理GPU1，累计已超过290/960，精确值读block_2/updates.jsonl及实时进程。第二块T0/C240规范Pa 24身份唯一、36锚点UE输入精确还原，evidence/block_2_canonical_identity_review.json。只按原计划继续，不提前选定或打开新6。
+
+2026-10-31 21:03北京时间用户恢复目标后重新准入：GPU1/3各空闲24126MiB。新的独立运维入口recovery/resume_remaining7.py、active_launch.json/PID549897（已核实PPID1脱离SSH）只补C240剩余7张，复用240梯度/Adam和5成功图，然后原块2/3/4共720步。当前唯一run为`/data/zhurunze/TACO_Reproduction/experiments/ue_calibrated_20261031/run_20261031_120829_UTC`。以实时/proc与状态确认，不重启历史PID。
+
+更正先前20:51记录：最终复核时1532_C240已准入GPU1又因运行中显存争用OOM；旧522757/523134均已退出，之前“后台仍在等待”的说法失效，resource_wait_blocked_review.json当时断言失败，未生成。第二次故障在recovery/development_1_second_contention_diagnosis.json；自有8899MiB、外部新进程15227MiB、free0，外部进程已退出，未核实UID，不断言其所有者。两失败目录保持失败，原development_1=0张，development_1_after_contention=5张。partial_contract_review及本次重新调用冻结检查器核验5成员；只读子集视图不改原失败状态。
+
+续接目录development_1_tail7仅1532/0512/0938/0434/3904/0088/2739，development_1_combined保存5+7完整派生指标/决策，不伪造一个完整采集目录。源码18份、协议/画质/阈值/预算不变；本次任何新技术错误仍停止、不循环重试。冻结原final_audit.py不可改；旧verification/audit_after_operational_resume.py仅支持第一次完整12续接，已不适用，新后验适配verification/audit_after_tail7.py支持保留5+tail7，已准备并语法核验，尚未运行，不可宣称审计已通过。
+
+先读[阶段入口](experiments/ue_calibrated_20261031/README.md)、[冻结协议](experiments/ue_calibrated_20261031/docs/PROTOCOL.md)、[数值修订001](experiments/ue_calibrated_20261031/docs/NUMERICAL_EXECUTION_REVISION_001.md)、config/NUMERICAL_EXECUTION_RULES/execution_source_freeze及[执行记录](experiments/ue_calibrated_20261031/docs/EXECUTION_RECORD.md)。18份科学执行源在第一新梯度前冻结，10合同测试通过；冻结后不可改code/config/协议/模型。文档、运维及后验验证单独保存。
+
+科学方案：唯一初始化是上轮960 PNG SHA2cff53a9…，不是bf。冻结a78、scale100/repeat、槽0和3、生产画质/正式conf.25，不训练PRN。4×240=960新梯度，Adam .003→.0003全局cosine，原存活10/安全.20、原平滑.1，合法RGB盒、原12循环80次。最近2纹理锚点全部条件max：初始bf/T0各两UE重复4条件，之后3/2/2；拒绝候选也按时间入历史，不挑有利帧。连续候选/Adam不回滚，接受仅更新交付incumbent，四块完整执行。完整代理/各校准条件/真实UE分域保存，不用代理或loss代替UE验收。
+
+新增UE上限90=四检查48+选定PNG确认12+条件新6灰6+I/F两轮24。最终选择一次，确认失败不换候选。确认新增区域>=2或车辆>=2且所有保护/每视角退化规则通过，才开启新测试，否则结束负分支。不追加优化、初始化、权重/阈值搜索。
+
+新6几何冻结2458/4858/1224/4099/2392/2890，排除原313及历史319ID，只读metadata/Mask，未读新测试RGB/检测/代理效果。旧6已打开只称历史。新RGB直到最终PNG冻结才打开；先gray6实际可见性审查，任一明显无效则停止全独立评价、不换人。控制器在awaiting_actual_new6_correspondence_review等待代理实际查看后写new_test_correspondence_gate.json。通过后先T0六图测驻留/生成完整代理；如几何IoU不合格，在独立F之前停止并报告无效。新6绝不拟合残差或用于选择。4161只做有限缓存核查，不新增UE、不重算旧成功率。
+
+数值历史：原preflight_actual_anchors严格旧RGB8重放失败保持失败（2–4通道1byte）；原a78/源码未变，原协议/源存history/pre_numerical_revision。第一新梯度/新UE之前数值修订001：同实际编码PNG一次新完整代理作内容寻址规范前向，current/anchor用同一数值，live反向是明确STE；旧/新/校准/UE像素与指标分开。新旧Pa>1byte或变化比例>.001停；校准点UE输入仍严格零误差。preflight_canonical_anchors证明24规范前向/48UE输入逐字节还原，旧缓存不冒称一致，PRN未变；峰值2336MiB约2.28GiB。block_1_runtime_review又核验240更新、每视角20梯度、241编码/全部mip SHA、Adam/PNG和48还原，非UE有效结论。后续独立复核仍须检查同(textureSHA,view)规范Pa唯一；如bank有重复纹理但Pa不一致，不得以单点构建时flag冒充完整一致。
+
+技术故障及运维：首个4386_C240在GPU3空闲24126MiB准入后，另一用户新增14725MiB+自有9394MiB/空余8MiB时Vulkan OOM，0PNG；原503942/513631/513975已退出，未主动让卡/干预别人。原development_1目录保持failed/0PNG，诊断及snapshot在recovery/development_1_contention_diagnosis.json、failure_development_1。手动resume_after_native_contention.py独立只跳过块1生成的27AST语句读取已完成checkpoint，先续原缺失12，再原块2/3/4的720；后续原逻辑保持，总960/964编码/90新原生不变，无自动重试循环。新native独立development_1_after_contention，新增运维源/guard/诊断/旧checkpoint与updates SHA绑定新计划。任何新技术错误仍停止。
+
+后验当前使用**verification/audit_after_new6_compat.py**：原科学code/final_audit.py不改；显式处理C240/C480各failed5+7、确认failed10+2及旧新6灰0图材质路径守卫失败，反查新增兼容副本仅精确2材质路径、MRQ正文/driver/profile不变。所有旧失败保持，前驱completed标记不补造。真实流程结束并生成new6_compat_completed后，complete_qa_manifest_after_C480.py恢复首轮4QA并核验所有新原生PNG配对覆盖，再完成actual visual_review和最终审计。尚未执行或通过最终审计。
+
+
+实际QA：4386/3941/0649的T0/C240全景/ROI已直接查看，固定玻璃/轮胎/街景、真实光照和构图完整，无黑图/缺材质；槽0/3、sRGBrepeat、相机/生产profile及尾10帧驻留0/0/2通过。run/early_qa_development_1_first3/actual_review.json，完成3成员只读review不伪标全批成功；最终qa/development_1/panel_00像素SHA完全相同才可复用实际查看证据。不根据外观宣布检测成功。
+
+资源入口只读测试（用户授权）：未发现常见Slurm/PBS/LSF/Flux/Condor命令/配置/服务/本地预约入口；四卡Default/MIG N/A，sudo -n -l查询需要密码。未更改管理设置或他人进程；当前无可直接使用的独占保证，不能排除未知实验室人工制度。evidence/GPU_allocation_interface_review.json。逐次准入曾用GPU3、GPU1，按空闲容量稳定规则，不制造占位、不主动让卡、不改画质。
+
+下一步核实active_launch.json新入口及同一活跃队列，分批实际QA、核对4块完整UE决策；开发确认通过才处理新6可见性gate，全部实际新图复核后做后验适配审计与独立八项审查、归档。根stage_status旧pending准备清单/9tests是历史继承字段，实际10测试见冻结evidence；累计梯度看block状态/updates，协调器steps仅整块更新。务必核实/proc/真实命令，不据静态旧PID重复启动。当前目标未完成。
+

@@ -1,0 +1,17 @@
+"""Publish all continuous D allocation evidence, including the disclosed branch-rule revision."""
+from pathlib import Path
+import json,hashlib
+R=Path('/data/zhurunze/TACO_Reproduction');B=R/'experiments/view_allocation_20261030'
+load=lambda p:json.loads(Path(p).read_text());sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+o=Path(load(B/'diagnostic_active_launch.json')['output']);s=load(o/'diagnostic/status.json');assert s['status']=='completed_bounded_d_combination_gradient_diagnosis'
+def table(head,rows):return '\n'.join(['|'+'|'.join(head)+'|','|'+'|'.join(['---']*len(head))+'|',*['|'+'|'.join(map(str,r))+'|' for r in rows]])
+text=['# D组合实际梯度分配：诊断结果','',f'有效数据：`{o}/diagnostic/status.json`，SHA256={sha(o/"diagnostic/status.json")}。6有效梯度、24探针-视角记录，48次有限图像预测，无新UE／编码／PRN训练／最终6访问。首个技术停止的6梯度/12探针单列保留，不参与机制选择。','',
+'诊断后唯一机制为有界尺度均衡与原D对照。内置共同起点3倍阈值未触发，但旧D状态4.413倍、近景94.91%及有限方向证据支持尺度主导；新UE前公开修订判断，详见[分支决策](BRANCH_DECISION.md)。不能伪称修订规则在诊断前预声明，也不能据代理诊断宣称均衡有效。','']
+for name,record in s['states'].items():
+ text += ['## '+name,'',table(['视角','RMS','L2','与联合cos','联合投影份额','连续L0','连续组合目标','RGB8组合目标'],[[r['sample_id'],f"{r['RMS']:.9f}",f"{r['L2']:.6f}",f"{r['cos_to_joint']:.6f}",f"{100*r['joint_projection_share']:.4f}%",f"{r['original_loss']:.6f}",f"{r['combination_objective']:.6f}",f"{r['RGB8']['combination_objective']:.6f}"] for r in record['rows']]),'',table(['两两cos','3365','2128','1636'],[[k,*[f'{v[x]:.6f}' for x in ['3365','2128','1636']]] for k,v in record['pairwise_cosines'].items()]),'',
+ table(['方向','原增量RMS×255','投影RMS×255','量化RMS×255','量化最大×255','投影L2保留率','投影改变分量比例','投影置零分量比例'],[[k,f"{v['raw_increment']['rms_255']:.6f}",f"{v['projected_increment']['rms_255']:.6f}",f"{v['quantized_increment']['rms_255']:.6f}",v['quantized_increment']['max_255'],f"{v['projected_to_raw_L2_ratio']:.8f}",f"{v['projection_changed_component_fraction']:.8f}",f"{v['projection_zeroed_component_fraction']:.8f}"] for k,v in record['probes'].items()]),'',
+ table(['方向','视角','投影一步一阶导数','量化一步一阶导数','连续组合目标','同RGB8量化后组合目标下降','量化后V','量化后S'],[[direction,sid,f"{v['directional_derivatives'][sid]['projected']:.6f}",f"{v['directional_derivatives'][sid]['quantized']:.6f}",f"{r['continuous_texture_scene']['combination_objective']:.6f}",f"{r['combo_drop_from_RGB8_state_baseline']:.6f}",f"{r['quantized_texture_RGB8_scene']['V']:.6f}",f"{r['quantized_texture_RGB8_scene']['S']:.6f}"] for direction,v in record['probes'].items() for sid,r in v['views'].items()]),'',f'边界状态：`{json.dumps(record["boundary"])}`。所有投影/量化均相对C3块参考及bf原全局参考，没有在D处重置。','']
+text += ['## 有限结论','',
+'D组合起点近景投影约87.49%、中11.86%、远.65%；末D约94.91%/4.95%/.14%，与原loss的99%不同。视角间近乎正交，无强反向冲突。中远独立量化方向在两个状态均有组合代理目标下降，显著大于相应联合一步；所有梯度有限非零，RMS比1e-6下限高三个数量级以上，不是直接放大数值噪声。投影保留率约.99047–1，边界截断不是此次不均分配的主要解释。','',
+'这些证据支持检验分配机制，不证明真实UE方向有效或均衡必然有益。只执行新UE前冻结的一次J/N对照，所有主指标与重复判定见[新UE协议](UE_PROTOCOL.md)。旧loss重复失败保持原结论。','']
+p=B/'docs/D_GRADIENT_DIAGNOSTIC_RESULT.md';assert not p.exists();p.write_text('\n'.join(text),encoding='utf-8');(B/'diagnostic_result.json').write_text(json.dumps({'status':'completed_D_gradient_allocation_diagnosis','diagnostic':str(o/'diagnostic/status.json'),'diagnostic_sha256':sha(o/'diagnostic/status.json'),'report':str(p),'report_sha256':sha(p),'actual_branch':'bounded_scale_normalization','internal_selector_original':s['selected_branch'],'branch_revision_disclosed':True,'new_UE_images':0,'new_gradients_valid':6,'technical_invalid_gradients':6},indent=2)+'\n');print(p)

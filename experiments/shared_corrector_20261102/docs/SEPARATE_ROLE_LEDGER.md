@@ -1,0 +1,36 @@
+# 原PRN／历史纹理相机角色／当前校正角色对照
+
+本旁表在训练之后从原有冻结配置与协议重建显式角色，不改写训练前清单，不冒称旁表在训练前已存在。训练前原清单已绑定历史阶段、variant、原plan与原PRN角色；实际训练准入和数据不变。
+
+652次历史原生观测逐条列在data/separate_role_ledger.json。同一相机可在不同阶段具有不同历史角色，不把历史纹理优化角色、原PRN角色或当前校正器角色混为同一划分。历史独立响应/最终测试如今均只作历史，不重新宣称未见测试。
+
+| 原PRN角色 | 历史纹理相机角色 | 当前校正器角色 | 原生观测数 |
+|---|---|---|---:|
+|monitored|sampling_and_runtime_diagnostic_development|initial_technical_rejection_preserved|1|
+|monitored|texture_optimization_and_selection_development|not_admitted_to_current_source_closed_pool|10|
+|monitored|texture_optimization_development|not_admitted_to_current_source_closed_pool|8|
+|monitored|texture_optimization_training|not_admitted_to_current_source_closed_pool|8|
+|outside_original313|historical_independent_final_test|not_admitted_to_current_source_closed_pool|172|
+|train|allocation_texture_optimization_and_evaluation_development|not_admitted_to_current_source_closed_pool|27|
+|train|historical_independent_supplemental_response_validation|initial_technical_rejection_preserved|12|
+|train|sampling_and_runtime_diagnostic_development|initial_technical_rejection_preserved|1|
+|train|single_camera_texture_optimization_development|not_admitted_to_current_source_closed_pool|18|
+|train|supplemental_response_development_control|initial_technical_rejection_preserved|4|
+|train|texture_optimization_and_evaluation_development|fit|6|
+|train|texture_optimization_and_evaluation_development|not_admitted_to_current_source_closed_pool|42|
+|train|texture_optimization_training|fit|90|
+|train|texture_optimization_training|validation_cross_texture|36|
+|train|texture_selection_validation|fit|35|
+|train|texture_selection_validation|technical_camera_quarantine_no_fitting_or_selection|9|
+|train|texture_selection_validation|validation_cross_texture|10|
+|validation|sampling_and_runtime_diagnostic_development|initial_technical_rejection_preserved|1|
+|validation|texture_optimization_and_selection_development|validation_cross_camera|50|
+|validation|texture_optimization_development|validation_cross_camera|40|
+|validation|texture_optimization_training|validation_cross_camera|30|
+|validation|texture_optimization_training|validation_cross_camera_cross_texture|24|
+|validation|texture_selection_validation|validation_cross_camera|14|
+|validation|texture_selection_validation|validation_cross_camera_cross_texture|4|
+
+实际拟合131次重复观测、95个相机/纹理条件、26相机，均为原PRN train。历史角色未明的观测共0，不凭猜测赋予独立测试角色；拟合中未明为0。原61验证/3监测没有因历史texture-training角色而获准拟合。
+
+新16与652观测涉及的全部历史相机和原313均不交叠，只读取冻结ID清单进行集合核验，未读取新16 RGB/灰/深度。当前拟合配对集合与实际缓存逐项一致；既有技术隔离、来源不符与不准入观测保持理由，不按检测效果删除。
