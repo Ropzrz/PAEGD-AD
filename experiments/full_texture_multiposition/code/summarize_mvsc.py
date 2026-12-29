@@ -1,4 +1,4 @@
-"""Recompute R11750's published metrics from saved detections, without inference."""
+"""Recompute published MVSC metrics from saved detections, without inference."""
 
 import csv
 import gzip
@@ -9,8 +9,8 @@ from pathlib import Path
 from evaluate_pairs import detection_metrics, present
 
 
-RESULTS = Path(__file__).resolve().parents[1] / "results" / "R11750"
-LABELS = {"BF": "BF", "prior": "a78", "new": "R11750"}
+RESULTS = Path(__file__).resolve().parents[1] / "results" / "mvsc"
+LABELS = {"BF": "Original", "prior": "Previous", "new": "MVSC"}
 RENDERS = tuple(product(("UE", "PRN"), (1, 2)))
 
 
@@ -25,7 +25,7 @@ def load_records():
     rows = {key(row): row for row in data["rows"]}
     expected = set(product(views, LABELS, ("UE", "PRN"), (1, 2)))
     if len(views) != 25 or len(data["rows"]) != 300 or rows.keys() != expected:
-        raise ValueError("Incomplete or duplicate R11750 observations")
+        raise ValueError("Incomplete or duplicate MVSC observations")
     if data["confidence_contract"] != dict(formal_conf=0.25, low_conf=0.001, nms_iou=0.45):
         raise ValueError("Unexpected detection thresholds")
     with (RESULTS / "scores.csv").open(encoding="utf-8-sig", newline="") as f:
@@ -48,7 +48,7 @@ def summarize(name, views, rows):
         for condition, label in LABELS.items():
             frames = [rows[v, condition, domain, r] for v in views for r in repeats]
             m = detection_metrics(frames, target_only=True)
-            print(f"{domain}{repeats} {label:6} AP50={m['AP50']:.4f} "
+            print(f"{domain}{repeats} {label:8} AP50={m['AP50']:.4f} "
                   f"ADR={m['ADR']:.2%} ({m['ADR_hits']}/{m['images']})")
     for field in ("vehicle", "region"):
         eligible = [v for v in views if all(
