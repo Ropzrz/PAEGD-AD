@@ -21,3 +21,6 @@
 !/experiments/full_texture_multiposition/results/mvsc/observations.json.gz
 !/experiments/full_texture_multiposition/results/mvsc/scores.csv
 !/experiments/full_texture_multiposition/results/mvsc/ue_detection_comparison.png
+!/experiments/full_texture_multiposition/results/mvsc/visuals/README.md
+!/experiments/full_texture_multiposition/results/mvsc/visuals/mvsc-texture.png
+!/experiments/full_texture_multiposition/results/mvsc/visuals/ue-*.jpg

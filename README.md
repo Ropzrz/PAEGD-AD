@@ -2,13 +2,38 @@
 
 **PAEGD-AD** · Physical Adversarial Example Generation and Defense for Autonomous Driving via Adversarial Learning
 
-[逐帧结果](experiments/full_texture_multiposition/results/mvsc/scores.csv) · [指标复算](experiments/full_texture_multiposition/code/summarize_mvsc.py) · [评测代码](experiments/full_texture_multiposition/code/evaluate_pairs.py) · [神经渲染网络](code/prn_network.py)
+[25 个视角对比图集](experiments/full_texture_multiposition/results/mvsc/visuals/) · [最终纹理](experiments/full_texture_multiposition/results/mvsc/visuals/mvsc-texture.png) · [逐帧结果](experiments/full_texture_multiposition/results/mvsc/scores.csv) · [指标复算](experiments/full_texture_multiposition/code/summarize_mvsc.py) · [评测代码](experiments/full_texture_multiposition/code/evaluate_pairs.py)
 
 ## MVSC · 多视角共享伪装
 
 **MVSC（Multi-View Shared Camouflage）** 是 PAEGD-AD 的对抗样本生成方法。它为三维卡车生成一张共享纹理。移动车辆或改变观察角度时，车身始终使用同一张纹理。我们分别用 Unreal Engine 5（UE）和神经渲染网络（PRN）生成画面，观察 YOLOv8x 的检测结果能否在两种渲染环境中保持一致。
 
 当前已完成仿真样本生成与多位置测试。防御模块尚无独立评测结果。
+
+## 可视化实验成果
+
+在同一机位下，YOLOv8x 对这辆卡车的最高匹配置信度从 **66.93%** 降至 **13.86%**，低于 25% 的检出阈值。右图中卡车仍清晰可见，检测器没有给出匹配的车辆框。
+
+![UE5 位置 2 视角 2473，原始纹理下检出卡车，换上 MVSC 后未检出](experiments/full_texture_multiposition/results/mvsc/visuals/ue-comparison.jpg)
+
+**青框**标出卡车的真实位置，**红框**表示模型检出的匹配车辆。图上方的百分比是该帧的最高匹配置信度。图中保留了背景物体的检测框。
+
+### 二维纹理与 UE5 车身渲染
+
+![同一机位下的原始卡车、MVSC 二维纹理和应用纹理后的 UE5 渲染画面](experiments/full_texture_multiposition/results/mvsc/visuals/ue-render.jpg)
+
+中间是[最终生成的 512 × 512 纹理](experiments/full_texture_multiposition/results/mvsc/visuals/mvsc-texture.png)。左右两侧是同一机位下的 UE5 渲染画面，未叠加检测框。下面的不同视角共用这张纹理。
+
+<details>
+<summary>展开查看车尾、车头斜上方和正面三个视角的检测对比</summary>
+
+![前两个视角换上 MVSC 后未检出车辆，第三个正面视角仍以 38.45% 的置信度检出车辆](experiments/full_texture_multiposition/results/mvsc/visuals/ue-examples.jpg)
+
+前两行中，车辆从检出变为未检出。第三行的正面视角中，置信度从 94.14% 降至 38.45%，仍高于阈值。横线表示在保存的候选框中没有匹配车辆。
+
+</details>
+
+**[查看全部 25 个视角的配对结果 →](experiments/full_texture_multiposition/results/mvsc/visuals/)**　原始纹理下能检出车辆的 21 个视角中，换上 MVSC 后有 18 个未检出、3 个仍检出。其余 4 个视角在两种纹理下都未检出。两轮 UE 渲染的逐视角判定一致。
 
 ## 多位置独立测试
 
